@@ -2,7 +2,7 @@
 
 Versi frontend statis dari Digital Showcase. Tampilan dijalankan oleh GitHub Pages, sedangkan data kategori, aplikasi, dan pengaturan tetap dibaca dari Google Sheets melalui Google Apps Script.
 
-## Isi folder
+## Isi foldeer
 
 - `index.html` — halaman utama statis (semua halaman dirender melalui parameter `?page=`).
 - `assets/css/styles.css` — stylesheet.
