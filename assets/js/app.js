@@ -695,36 +695,60 @@ function showDemoNotice() {
 }
 
 
+
 function init() {
   const app = document.getElementById('app');
 
-  app.innerHTML = '<div class="container empty-state">Menghubungkan ke backend...</div>';
+  if (!BACKEND_URL || BACKEND_URL.includes('GANTI_DENGAN')) {
+    app.innerHTML =
+      '<div class="container empty-state"><strong>Backend belum dikonfigurasi</strong>Isi URL Google Apps Script pada assets/js/config.js.</div>';
+    return;
+  }
+
+  app.innerHTML =
+    '<div class="container empty-state">Menghubungkan ke backend...</div>';
 
   const callbackName = 'portfolioDataCallback';
 
   window[callbackName] = data => {
-    app.innerHTML = '<pre style="white-space:pre-wrap;overflow-wrap:anywhere;">' +
-      JSON.stringify(data, null, 2) +
-      '</pre>';
     delete window[callbackName];
+
+    if (!data || !Array.isArray(data.applications)) {
+      app.innerHTML =
+        '<div class="container empty-state"><strong>Data tidak valid</strong>Periksa endpoint Google Apps Script.</div>';
+      return;
+    }
+
+    if (data.error) {
+      app.innerHTML =
+        '<div class="container empty-state"><strong>Backend error</strong>' +
+        esc(data.error) + '</div>';
+      return;
+    }
+
+    try {
+      siteData = data;
+      siteSettings = data.settings || {};
+
+      applyDefaultLanguage();
+      applySiteSettings();
+      renderPage();
+    } catch (error) {
+      console.error('Portfolio rendering error:', error);
+      app.innerHTML =
+        '<div class="container empty-state"><strong>Gagal menampilkan halaman</strong>' +
+        esc(error.message || error) + '</div>';
+    }
   };
 
   const script = document.createElement('script');
   script.src = BACKEND_URL + '?action=data&callback=' +
     callbackName + '&_=' + Date.now();
 
-  script.onload = () => {
-    setTimeout(() => {
-      if (typeof window[callbackName] === 'function') {
-        app.innerHTML =
-          '<div class="container empty-state">Script berhasil dimuat, tetapi callback tidak dijalankan.</div>';
-      }
-    }, 3000);
-  };
-
   script.onerror = () => {
+    delete window[callbackName];
     app.innerHTML =
-      '<div class="container empty-state">Gagal memuat script backend. Periksa deployment atau pengalihan URL.</div>';
+      '<div class="container empty-state"><strong>Gagal memuat aplikasi</strong>Periksa URL deployment dan izin akses backend.</div>';
   };
 
   document.head.appendChild(script);
