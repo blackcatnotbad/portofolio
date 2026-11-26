@@ -694,37 +694,39 @@ function showDemoNotice() {
   document.body.appendChild(notice);
 }
 
-function init() {
-  const year = document.getElementById('year');
-  if (year) year.textContent = new Date().getFullYear();
 
-  if (!BACKEND_URL || BACKEND_URL.includes('GANTI_DENGAN')) {
-    document.getElementById('app').innerHTML =
-      '<div class="container empty-state"><strong>Backend belum dikonfigurasi</strong>Isi URL Google Apps Script pada assets/js/config.js.</div>';
-    return;
-  }
+function init() {
+  const app = document.getElementById('app');
+
+  app.innerHTML = '<div class="container empty-state">Menghubungkan ke backend...</div>';
 
   const callbackName = 'portfolioDataCallback';
+
   window[callbackName] = data => {
+    app.innerHTML = '<pre style="white-space:pre-wrap;overflow-wrap:anywhere;">' +
+      JSON.stringify(data, null, 2) +
+      '</pre>';
     delete window[callbackName];
-    if (!data || !Array.isArray(data.applications)) {
-      document.getElementById('app').innerHTML =
-        '<div class="container empty-state"><strong>Data tidak valid</strong>Periksa endpoint Google Apps Script.</div>';
-      return;
-    }
-    siteData = data;
-    siteSettings = data.settings || {};
-    applyDefaultLanguage();
-    applySiteSettings();
-    renderPage();
   };
 
   const script = document.createElement('script');
-  script.src = BACKEND_URL + '?action=data&callback=' + callbackName + '&_=' + Date.now();
-  script.onerror = () => {
-    document.getElementById('app').innerHTML =
-      '<div class="container empty-state"><strong>Gagal memuat aplikasi</strong>Periksa URL deployment dan izin akses backend.</div>';
+  script.src = BACKEND_URL + '?action=data&callback=' +
+    callbackName + '&_=' + Date.now();
+
+  script.onload = () => {
+    setTimeout(() => {
+      if (typeof window[callbackName] === 'function') {
+        app.innerHTML =
+          '<div class="container empty-state">Script berhasil dimuat, tetapi callback tidak dijalankan.</div>';
+      }
+    }, 3000);
   };
+
+  script.onerror = () => {
+    app.innerHTML =
+      '<div class="container empty-state">Gagal memuat script backend. Periksa deployment atau pengalihan URL.</div>';
+  };
+
   document.head.appendChild(script);
 }
 
