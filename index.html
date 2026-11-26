@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f9fc">
+  <meta name="description" content="Personal Digital Application Showcase">
+  <title>rizqiramadhn | Digital Showcase</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div class="site-shell">
+    <header class="navbar">
+      <a class="brand" href="?page=home" aria-label="rizqiramadhn home">
+        <span class="brand-mark">r.</span>
+        <span id="brandName" data-site-name>rizqiramadhn</span>
+      </a>
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation" onclick="toggleMobileMenu()">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="nav-links" id="navLinks">
+        <a href="?page=home" data-nav="home" data-id="Beranda" data-en="Home">Home</a>
+        <a href="?page=applications" data-nav="applications" data-id="Aplikasi" data-en="Applications">Applications</a>
+        <a href="?page=about" data-nav="about" data-id="Tentang" data-en="About">About</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="lang-btn" id="languageToggle" onclick="toggleLanguage()">ID <span class="lang-divider">/</span> EN</button>
+        <a class="nav-cta" href="?page=applications"><span data-id="Jelajahi aplikasi" data-en="Explore apps">Explore apps</span><span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <main id="app" class="main-content">
+      <div class="loading-state"><div class="loading-spinner"></div><p>Preparing digital experience...</p></div>
+    </main>
+    <footer class="footer">
+      <div class="footer-main">
+        <a class="brand footer-brand" href="?page=home"><span class="brand-mark">r.</span><span id="footerBrandName" data-site-name>rizqiramadhn</span></a>
+        <p id="footerText" data-id="Ruang untuk menemukan dan menjelajahi solusi digital." data-en="A space to discover and explore digital solutions.">Digital Solutions Portfolio</p>
+        <a href="?page=applications" class="footer-link"><span data-id="Jelajahi semua aplikasi" data-en="Explore all applications">Explore all applications</span> ↗</a>
+        <div class="footer-contact">
+          <a id="footerEmail" href="mailto:rizqi.porto@gmail.com">rizqi.porto@gmail.com</a>
+          <a id="linkedinLink" href="#" target="_blank" rel="noopener noreferrer" hidden>LinkedIn</a>
+          <a id="githubLink" href="#" target="_blank" rel="noopener noreferrer" hidden>GitHub</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year"></span> <span id="footerOwner">Rizqi Ramadhan</span> · <span data-site-name>rizqiramadhn</span></span>
+        <span data-id="Dibuat dengan tujuan dan kreativitas." data-en="Built with purpose and creativity.">Built with purpose and creativity.</span>
+        <span id="footerTagline">Discover. Explore. Experience.</span>
+      </div>
+    </footer>
+  </div>
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
