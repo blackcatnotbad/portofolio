@@ -696,62 +696,130 @@ function showDemoNotice() {
 
 
 
+
 function init() {
   const app = document.getElementById('app');
 
-  if (!BACKEND_URL || BACKEND_URL.includes('GANTI_DENGAN')) {
-    app.innerHTML =
-      '<div class="container empty-state"><strong>Backend belum dikonfigurasi</strong>Isi URL Google Apps Script pada assets/js/config.js.</div>';
+  // Pastikan elemen utama tersedia
+  if (!app) {
+    console.error('Elemen #app tidak ditemukan.');
     return;
   }
 
-  app.innerHTML =
-    '<div class="container empty-state">Menghubungkan ke backend...</div>';
+  // Pastikan URL backend sudah dikonfigurasi
+  if (
+    typeof BACKEND_URL === 'undefined' ||
+    !BACKEND_URL ||
+    BACKEND_URL.includes('GANTI_DENGAN')
+  ) {
+    app.innerHTML = `
+      <div class="container empty-state">
+        <strong>Backend belum dikonfigurasi</strong>
+        <p>Periksa URL Google Apps Script pada assets/js/config.js.</p>
+      </div>
+    `;
+    return;
+  }
 
+  // Tampilkan status koneksi
+  app.innerHTML = `
+    <div class="container empty-state">
+      Menghubungkan ke backend...
+    </div>
+  `;
+
+  // Nama callback JSONP
   const callbackName = 'portfolioDataCallback';
 
-  window[callbackName] = data => {
+  // Bersihkan callback lama jika masih tersedia
+  if (window[callbackName]) {
+    delete window[callbackName];
+  }
+
+  // Callback ketika data berhasil diterima
+  window[callbackName] = function(data) {
     delete window[callbackName];
 
-    if (!data || !Array.isArray(data.applications)) {
-      app.innerHTML =
-        '<div class="container empty-state"><strong>Data tidak valid</strong>Periksa endpoint Google Apps Script.</div>';
+    // Periksa apakah backend mengembalikan error
+    if (data && data.error) {
+      console.error('Backend error:', data.error);
+
+      app.innerHTML = `
+        <div class="container empty-state">
+          <strong>Terjadi kesalahan pada backend</strong>
+          <p>${esc(data.error)}</p>
+        </div>
+      `;
       return;
     }
 
-    if (data.error) {
-      app.innerHTML =
-        '<div class="container empty-state"><strong>Backend error</strong>' +
-        esc(data.error) + '</div>';
+    // Validasi struktur data
+    if (!data || !Array.isArray(data.applications)) {
+      console.error('Data backend tidak valid:', data);
+
+      app.innerHTML = `
+        <div class="container empty-state">
+          <strong>Data tidak valid</strong>
+          <p>Periksa struktur data dari Google Apps Script.</p>
+        </div>
+      `;
       return;
     }
 
     try {
+      // Simpan data backend
       siteData = data;
       siteSettings = data.settings || {};
 
+      // Terapkan bahasa default
       applyDefaultLanguage();
+
+      // Terapkan pengaturan website
       applySiteSettings();
+
+      // Tampilkan halaman portofolio
       renderPage();
+
     } catch (error) {
       console.error('Portfolio rendering error:', error);
-      app.innerHTML =
-        '<div class="container empty-state"><strong>Gagal menampilkan halaman</strong>' +
-        esc(error.message || error) + '</div>';
+
+      app.innerHTML = `
+        <div class="container empty-state">
+          <strong>Gagal menampilkan halaman</strong>
+          <p>${esc(error.message || error)}</p>
+        </div>
+      `;
     }
   };
 
+  // Buat script untuk mengambil data JSONP
   const script = document.createElement('script');
-  script.src = BACKEND_URL + '?action=data&callback=' +
-    callbackName + '&_=' + Date.now();
 
-  script.onerror = () => {
+  script.src =
+    BACKEND_URL +
+    '?action=data&callback=' +
+    encodeURIComponent(callbackName) +
+    '&_=' +
+    Date.now();
+
+  // Jika script gagal dimuat
+  script.onerror = function() {
     delete window[callbackName];
-    app.innerHTML =
-      '<div class="container empty-state"><strong>Gagal memuat aplikasi</strong>Periksa URL deployment dan izin akses backend.</div>';
+
+    app.innerHTML = `
+      <div class="container empty-state">
+        <strong>Gagal memuat aplikasi</strong>
+        <p>
+          Periksa URL deployment Google Apps Script,
+          izin akses, dan koneksi internet.
+        </p>
+      </div>
+    `;
   };
 
+  // Masukkan script ke halaman
   document.head.appendChild(script);
 }
 
+// Jalankan init setelah halaman selesai dimuat
 document.addEventListener('DOMContentLoaded', init);
