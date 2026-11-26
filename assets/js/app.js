@@ -738,6 +738,8 @@ function init() {
 
   // Callback ketika data berhasil diterima
   window[callbackName] = function(data) {
+    console.log('DATA DARI BACKEND:', data);
+    console.log('JUMLAH APLIKASI:', data?.applications?.length);
     delete window[callbackName];
 
     // Periksa apakah backend mengembalikan error
